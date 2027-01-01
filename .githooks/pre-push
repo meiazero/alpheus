@@ -1,0 +1,5 @@
+#!/bin/sh
+# Format and lint only; the tests run in CI.
+set -e
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
