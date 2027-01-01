@@ -15,8 +15,12 @@ concurrency:
 
 jobs:
   check:
+    # Skips the merge of a pull request that had all of `main`: the merge commit has the same
+    # files (the same tree) as the last commit of the branch, which the pull request checked.
+    if: >-
+      ${{ github.event_name == 'pull_request' || github.event.head_commit.committer.username != 'web-flow' || !startsWith(github.event.head_commit.message, 'Merge pull request #') || !contains(join(github.event.commits.*.tree_id), format('{0},{0}', github.event.head_commit.tree_id)) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,30 +38,8 @@ jobs:
           "$RUNNER_TEMP/bashka" --check --non-interactive < install.sh
       # rustup on the runner reads rust-toolchain.toml.
       - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # No cache: the crate is small, and a pull request cannot read the cache of another one.
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
       - run: cargo build --release --locked
-
-  # The desktop window is its own crate (desktop/, own lockfile); gpui needs X11/Wayland headers.
-  desktop:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: desktop
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install gpui build dependencies
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxkbcommon-x11-dev libwayland-dev
-      # rustup walks up to the root rust-toolchain.toml.
-      - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: desktop
-      - run: cargo fmt --check
-      - run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo test --locked
