@@ -13,6 +13,11 @@ updates:
       # With a newer major out, Dependabot would skip the fixes of the current one.
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Below 1.0, a minor version can break: Dependabot does not count it as a major.
+      - dependency-name: gpui
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: ratatui
+        update-types: ["version-update:semver-minor"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
