@@ -88,7 +88,7 @@ cargo test
 
 - `rust-toolchain.toml` pins the toolchain; rustup installs it on the first `cargo` call.
 - `git config core.hooksPath .githooks`, once per clone, runs the first two before each push.
-- CI runs the commands above, a release build, and `bashka --check` on `install.sh`.
+- CI runs the commands above and `bashka --check` on `install.sh`.
 - `desktop/` is its own crate with its own lockfile. CI runs the same three commands inside it
   when it or a file it uses changes;
   locally they need `libxkbcommon-x11-dev` and `libwayland-dev`.
