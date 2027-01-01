@@ -9,9 +9,9 @@ keywords = ["disk", "tui", "waybar", "cleanup", "ncdu"]
 categories = ["command-line-utilities", "filesystem"]
 
 [dependencies]
-libc = "0.2.191"
+libc = "0.2.192"
 ratatui = "0.30.2"
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 
 [profile.dist]
 inherits = "release"
