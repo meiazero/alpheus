@@ -6,6 +6,30 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+    groups:
+      crates:
+        patterns: ["*"]
+    ignore:
+      # With a newer major out, Dependabot would skip the fixes of the current one. For Cargo, 0.2 to
+      # 0.3 counts as a major.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "cargo"
+    directory: "/desktop"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      crates:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # gpui 0.2 does not build with a newer one (see desktop/Cargo.toml).
+      - dependency-name: libc
+        versions: [">=0.2.190"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -13,3 +37,6 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
